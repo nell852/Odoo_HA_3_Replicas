@@ -1,0 +1,14 @@
+# odoo-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: odoo
+  namespace: odoo
+spec:
+  selector:
+    app: odoo
+  type: NodePort
+  ports:
+    - port: 8069
+      targetPort: 8069
+      nodePort: 30080

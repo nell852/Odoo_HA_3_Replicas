@@ -1,0 +1,53 @@
+              ┌────────────────────┐
+              │ Navigateur / Client│
+              │   http://localhost:8075
+              └──────────┬─────────┘
+                         │
+                Port-forward / NodePort
+                         │
+                  ┌──────▼──────┐
+                  │   Service    │
+                  │  (Odoo-SVC)  │
+                  │ ClusterIP    │
+                  │ Port interne │
+                  │    8069      │
+                  └──────┬───────┘
+                         │
+            ┌────────────┼────────────┐
+            │            │            │
+            ▼            ▼            ▼
+   ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+   │ Pod odoo-1  │ │ Pod odoo-2  │ │ Pod odoo-3  │
+   │ 1 conteneur │ │ 1 conteneur │ │ 1 conteneur │
+   │ Odoo 17     │ │ Odoo 17     │ │ Odoo 17     │
+   │ XMLRPC 8069 │ │ XMLRPC 8069 │ │ XMLRPC 8069 │
+   └─────────────┘ └─────────────┘ └─────────────┘
+            │            │            │
+            └────────────┼────────────┘
+                         │
+                  ┌──────▼──────┐
+                  │  Database   │
+                  │ PostgreSQL  │
+                  │ HA / svc ?  │
+                  └─────────────┘
+
+
+Explications côté accès externe :
+
+Navigateur → Port 8075
+
+Tu accèdes à Odoo via ton port local 8075 grâce au kubectl port-forward.
+
+Service interne Odoo
+
+Le service Kubernetes fait le lien entre ton port local (8075) et les pods (8069 internes).
+
+Pods Odoo
+
+Trois réplicas Odoo tournent en interne sur le port 8069.
+
+Kubernetes fait le load-balancing entre eux.
+
+Base PostgreSQL
+
+Tous les pods Odoo accèdent à la même base via le service postgres.odoo.svc.cluster.local.
